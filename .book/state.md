@@ -98,6 +98,14 @@ repo wins: fix this file.
   after ErrorAs (use apiErr); Text() appends "\n" after each block and run
   prints with "%s" (book: join + Fprintln; same output for one block);
   bin/ untracked, not ignored; Makefile build still ./...; "useage" typo.
+- Ch3 (in progress, 2026-11-23): user fixed ctx + timeout bugs. Fixed the
+  thinking 400 their own way: ContentBlock gets `Thinking *string
+  omitempty` + `Signature string omitempty` (pointer keeps "" on the wire).
+  Verified against real API in a copy (turns 2+3 thought, all OK). Gap:
+  redacted_thinking `data` and Ch6 tool_use fields need adding by hand;
+  Ch6 must remind them. Chapter now mentions this approach (Step 4).
+  run param order: (ctx, sender, stdout, stderr, stdin). Makefile build ->
+  bin/goagent; test -count=1.
 
 - Module path `github.com/rijojohn85/goagent` (book: `goagent`); imports
   of `goagent/claude` become `github.com/rijojohn85/goagent/claude`.
@@ -129,3 +137,4 @@ repo wins: fix this file.
   reviewed, Ch2 done. Ch3 built in scratch; found thinking-block round-trip
   bug live, added raw-JSON ContentBlock as Step 4. All captures real.
 - 2026-11-23 Claude Code: Ch3 written, awaiting user.
+- 2026-11-23 Claude Code: verified user's Thinking/Signature fix; added it to Ch3 Step 4 as the alternative.

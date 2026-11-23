@@ -793,11 +793,26 @@ But now the reply goes *back*, and `ContentBlock` only has `Type` and
 `Text`. So the block came in as `{"type":"thinking", "thinking":"",
 "signature":"..."}` and went back out as `{"type":"thinking"}`.
 
-We could add `Thinking` and `Signature` fields. But Claude has other block
-kinds too (redacted thinking, and the tool blocks we meet in Chapter 6),
-and the same problem would come back with each one. The general fix:
-**a block that came from the API keeps its exact bytes, and goes back as
-those bytes.** We still read `Type` and `Text` from it as before.
+One fix is to add the missing fields:
+
+```go
+Thinking  *string `json:"thinking,omitempty"`  // shape only
+Signature string  `json:"signature,omitempty"`
+```
+
+`Thinking` has to be a *pointer* to a string. With Haiku 5.5 the thinking
+text comes back as `""`, but the field must still be sent, and
+`omitempty` would drop a plain `""`. For a pointer, `omitempty` only drops
+`nil`, "no value at all". A pointer to `""` is still sent. That works: it
+was a reader's fix, and it passed against the real API.
+
+The catch is that the fields are a list we keep by hand. Claude has other
+block kinds: redacted thinking (`{"type": "redacted_thinking", "data":
+"..."}`), and the tool blocks we meet in Chapter 6. Each one would need
+new fields, and any we forget get silently dropped, which brings this
+400 back. The book uses a fix that can't fall behind: **a block that came
+from the API keeps its exact bytes, and goes back as those bytes.** We
+still read `Type` and `Text` from it as before.
 
 ### Writing the test first
 

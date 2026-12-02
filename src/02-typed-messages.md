@@ -40,7 +40,7 @@ test is `main`. It reads your real key, calls the real API, and calls
 A test of `main` would cost money on every run, fail whenever your Wi-Fi
 drops, and give a different answer each time.
 
-This matters more with every chapter. By Chapter 6 goagent loops, calling
+This matters more with every chapter. By Chapter 7 goagent loops, calling
 Claude again and again and running tools in between. That logic is easy to
 get wrong, and you'll want tests that run it a hundred times without
 paying for it. The pieces we make now let tests swap the real API for a

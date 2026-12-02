@@ -1235,7 +1235,7 @@ unchanged tests passing shows it didn't.
 Run goagent enough and you'll see an answer like `API error 529
 overloaded_error`, or `429 rate_limit_error` if you ask too fast. Today
 goagent prints the error, and you type the question again. That's fine
-for a chat, but in Chapter 6 goagent will run on its own for many turns,
+for a chat, but in Chapter 7 goagent will run on its own for many turns,
 and one busy moment would stop the whole job. In Chapter 4 goagent learns
 which errors are worth trying again. It waits a little longer after each
 failed try, and respects the `retry-after` header when the API sends it.

@@ -83,7 +83,8 @@ this list, marked ✓ (done), ▶ (this chapter), or · (later).
 1. **Talk to the model**: one HTTP request, one reply (Chapters 1–2)
 2. **Hold a conversation**: history, errors and retries, streaming
    (Chapters 3–5)
-3. **Loop**: the agent loop and a tool registry (Chapters 6–7)
+3. **Tools and the loop**: one tool call by hand, then the agent loop
+   and a tool registry (Chapters 6–7)
 4. **Tools**: files, the shell, permission, several tools at once
    (Chapters 8–11)
 5. **Stay in control**: cancelling with Ctrl-C, staying inside the context
@@ -99,7 +100,8 @@ takes shortcuts on purpose. Each later chapter removes one:
 
 | Shortcut in Chapter 6 | Fixed in |
 |---|---|
-| One tool, written straight into the loop | Chapter 7 (tool registry) |
+| Exactly one tool call per question, written out by hand, no loop | Chapter 7 (the agent loop) |
+| One tool, written straight into the code | Chapter 7 (tool registry) |
 | Only `read_file`, no writing or shell | Chapters 8–9 |
 | Runs anything the model asks, no questions | Chapter 10 |
 | Runs tools one at a time | Chapter 11 |
@@ -122,12 +124,16 @@ takes shortcuts on purpose. Each later chapter removes one:
    with a growing wait, timeouts.
 5. **Streaming.** Read SSE by hand so words print as they arrive.
 
-**Part 2: The loop**
+**Part 2: Tools and the loop**
 
-6. **The agent loop** (walking skeleton). One hard-coded `read_file` tool,
-   `tool_use` → `tool_result`, loop until done.
-7. **A tool registry.** A `Tool` interface; errors go back to the model
-   instead of crashing. *Open/closed.*
+6. **One tool, one round trip** (walking skeleton). Describe a `read_file`
+   tool to Claude. Claude asks for it (`tool_use`), goagent runs it and
+   sends the result back (`tool_result`), Claude answers. Two requests,
+   written out by hand, no loop yet.
+7. **The agent loop and a tool registry.** A task that needs a second tool
+   call breaks Chapter 6's version; a loop fixes it, running until Claude
+   says it's done. A `Tool` interface and a registry to find tools by
+   name; errors go back to the model instead of crashing. *Open/closed.*
 
 **Part 3: Real tools**
 

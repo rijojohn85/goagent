@@ -69,8 +69,10 @@ This file overrides the project-book skill on every rule it states.
 - Open on the gap, shown with real output. Then a why paragraph and
   "By the end of this chapter you can:" (2-4 bullets).
 - End on the next gap.
-- Walking skeleton in Chapter 6 (the agent loop with one tool). Later
-  chapters replace one shortcut each and say which.
+- Walking skeleton in Chapter 6 (one `read_file` tool, one round trip
+  written by hand, no loop). Chapter 7 adds the agent loop and a tool
+  registry (user decision, 2026-12-03). Later chapters replace one
+  shortcut each and say which.
 
 ## Write it whole, then split it
 - Reuse a function if it exists; otherwise write new logic inline first.

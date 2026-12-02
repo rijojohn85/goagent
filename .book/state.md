@@ -24,7 +24,9 @@ repo wins: fix this file.
   - MCP spec: `2026-07-28` (stateless; sessions removed from HTTP).
   - Tests: testify, a few per chapter where they earn it, from Ch2.
   - Deps: stdlib + testify only. No Anthropic SDK, no MCP SDK.
-  - Walking skeleton: Ch6.
+  - Walking skeleton: Ch6 = one tool, one round trip by hand (no loop);
+    Ch7 = agent loop + tool registry. User decision 2026-12-03: tools
+    first, then the loop.
   - **User writes all code; solutions collapsed in `<details>`** (see
     AGENTS.md). Terminal output stays visible.
   - Docs: always Context7 / live docs, never memory (user, 2026-11-18).
@@ -44,8 +46,8 @@ repo wins: fix this file.
 | 3 | A chat prompt | written (awaiting user) |
 | 4 | When the API says no | planned |
 | 5 | Streaming | planned |
-| 6 | The agent loop (walking skeleton) | planned |
-| 7 | A tool registry | planned |
+| 6 | One tool, one round trip (walking skeleton) | planned |
+| 7 | The agent loop and a tool registry | planned |
 | 8 | File tools | planned |
 | 9 | The shell tool | planned |
 | 10 | Asking permission | planned |

@@ -138,3 +138,7 @@ repo wins: fix this file.
   bug live, added raw-JSON ContentBlock as Step 4. All captures real.
 - 2026-11-23 Claude Code: Ch3 written, awaiting user.
 - 2026-11-23 Claude Code: verified user's Thinking/Signature fix; added it to Ch3 Step 4 as the alternative.
+- 2026-12-03 Claude Code: session moved to ~/goagent-book. Ch3 Step 4: added
+  plain-word aids (bank-letter example, why it fails only sometimes, a table
+  of what each block is sent as, the endless-loop chain, whiteboard copy).
+  03.tmpl.md is gone: src/03-chat-prompt.md is now the only source.

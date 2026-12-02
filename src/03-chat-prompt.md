@@ -793,6 +793,14 @@ But now the reply goes *back*, and `ContentBlock` only has `Type` and
 `Text`. So the block came in as `{"type":"thinking", "thinking":"",
 "signature":"..."}` and went back out as `{"type":"thinking"}`.
 
+Think of a signed letter from your bank. You copy the parts you care about
+onto a new sheet and hand that back. The bank looks for its signature,
+doesn't find it, and refuses. That's this 400.
+
+It fails only sometimes because Claude thinks only sometimes. The Paris
+answer had no thinking block, so nothing was lost. The population answer
+did, so the *next* request, the one that carried that answer back, broke.
+
 One fix is to add the missing fields:
 
 ```go
@@ -812,7 +820,9 @@ block kinds: redacted thinking (`{"type": "redacted_thinking", "data":
 new fields, and any we forget get silently dropped, which brings this
 400 back. The book uses a fix that can't fall behind: **a block that came
 from the API keeps its exact bytes, and goes back as those bytes.** We
-still read `Type` and `Text` from it as before.
+still read `Type` and `Text` from it as before. In the bank story: keep
+the original letter in a drawer, take your notes from it, and hand back
+the original.
 
 ### Writing the test first
 
@@ -936,15 +946,34 @@ So `ContentBlock` gets:
   a copy of `data` in `raw`. It must be a copy: the `encoding/json` docs
   say *"UnmarshalJSON must copy the JSON data if it wishes to retain the
   data after returning."* The decoder may reuse those bytes, the same
-  trap as Step 2's slices. `slices.Clone` makes the copy.
+  trap as Step 2's slices. It's like notes on a whiteboard that get wiped
+  once you've seen them: copy them into your own notebook first.
+  `slices.Clone` makes the copy.
 - **`MarshalJSON`** returns `raw` if it's set, and otherwise encodes the
   block the normal way.
+
+Here is what each block of the second request becomes on the way out:
+
+| Block | `raw` | Sent as |
+|---|---|---|
+| Claude's thinking block | the bytes the API sent | `{"type":"thinking","thinking":"","signature":"EosnCkYI..."}`, exactly as it came |
+| Claude's text block | the bytes the API sent | `{"type":"text","text":"Paris has about..."}`, exactly as it came |
+| Your question, built with `TextBlock` | empty | `{"type":"text","text":"And its population?"}`, encoded the normal way |
+
+A block kind we've never heard of goes back untouched too, with no new
+fields to add.
 
 "The normal way" has one trick to it. Inside `UnmarshalJSON`, calling
 `json.Unmarshal(data, b)` would see that `b` has an `UnmarshalJSON`
 method and call it, which would call `json.Unmarshal`, which would call
-it again, forever. The way out is a second type with the same fields but
-none of the methods:
+it again, forever:
+
+```
+UnmarshalJSON → json.Unmarshal → UnmarshalJSON → json.Unmarshal → ... (crash)
+```
+
+The way out is a second type with the same fields but none of the
+methods:
 
 ```go
 type plain ContentBlock           // shape only: same fields, no methods

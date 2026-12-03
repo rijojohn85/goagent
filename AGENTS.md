@@ -31,6 +31,12 @@ This file overrides the project-book skill on every rule it states.
 - Terminal commands and their real output stay visible (not collapsed): they
   are the target the reader checks against.
 - Solutions carry plain-word inline comments.
+- **No vague instructions** (user rule, 2026-12-03). Every "Your turn"
+  and every "pass X as Y" sentence says exactly: which file, which type
+  or function, which field or parameter, and shows the line of code it
+  turns into (for example `r := &retrier{..., wait: clock.wait}`). Never
+  "pass A as B's C" without the code. If the reader would have to guess
+  where something goes or what it looks like, the sentence is wrong.
 
 ## Style
 - Plain words, always. Describe what a thing does before naming it; name

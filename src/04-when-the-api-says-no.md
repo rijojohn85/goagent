@@ -703,9 +703,33 @@ scripted answers in order, errors included, and records every request.
 Script two `529`s and then a reply, and the retrier must come back with
 the reply after three calls.
 
-For the clock, a small type `waitRecorder` with a `waits
-[]time.Duration` field and a `wait` method that appends to it and returns
-`nil`. Pass `clock.wait` as the retrier's `wait`.
+For the clock, the tests use a fake: a small type that writes down
+every wait it's asked for, and never sleeps. Here's exactly what it is,
+all in `retry_test.go`:
+
+- A struct type `waitRecorder` with one field, `waits []time.Duration`.
+  It starts as an empty list.
+- A method on it, `func (w *waitRecorder) wait(ctx context.Context, d
+  time.Duration) error`. Its body appends `d` to `w.waits` and returns
+  `nil`. Its signature is **exactly the same** as the type of the
+  retrier's `wait` field, `func(ctx context.Context, d time.Duration)
+  error`. That's what lets it go in that field.
+
+In a test, make a recorder, then put its method into the retrier's
+`wait` field when you build the retrier:
+
+```go
+clock := &waitRecorder{}                                // empty list of waits
+r := &retrier{next: sender, log: &log, wait: clock.wait} // wait field = clock's method
+```
+
+`clock.wait` has no brackets after it. You aren't calling the method on
+that line, you're storing it in the field. Later, inside `Send`, the line
+`r.wait(ctx, pause)` runs `clock.wait(ctx, pause)`, which appends `pause`
+to `clock.waits` and returns at once. When `Send` has returned, the test
+reads `clock.waits`: every wait the retrier asked for, in order. For
+example, after one `retry-after: 3`, `clock.waits` is
+`[]time.Duration{3 * time.Second}`.
 
 Because of jitter, the first wait isn't exactly 1 second; it's
 somewhere from 0.5 up to 1. So the test checks a range.
@@ -721,11 +745,18 @@ inside the helper, where every failure would point to the same line.
 > 1. A shared `overloaded` error: `&claude.APIError{StatusCode: 529,
 >    Type: "overloaded_error", Message: "Overloaded", RequestID:
 >    "req_1"}`. A package-level `var` works for this.
-> 2. `waitRecorder`, and a helper `newTestRetrier(sender *fakeSender)`
->    that returns the retrier, its `*waitRecorder`, and the
->    `*bytes.Buffer` it logs to.
-> 3. `assertBetween`.
-> 4. Four tests:
+> 2. The `waitRecorder` type and its `wait` method, exactly as described
+>    above.
+> 3. A helper `func newTestRetrier(sender *fakeSender) (*retrier,
+>    *waitRecorder, *bytes.Buffer)`. Inside it: make `clock :=
+>    &waitRecorder{}` and `var log bytes.Buffer`, build `&retrier{next:
+>    sender, log: &log, wait: clock.wait}`, and return the retrier,
+>    `clock` and `&log`. Each test calls it once (`r, clock, log :=
+>    newTestRetrier(sender)`), sends with `r`, and then checks
+>    `clock.waits` and `log.String()`.
+> 4. `assertBetween(t *testing.T, d, low, high time.Duration)`, as
+>    described above.
+> 5. Four tests:
 >    - `TestRetrierTriesAgainWhenBusy`: `overloaded`, `overloaded`, then
 >      a reply. Check the reply's text, three requests sent, the first
 >      and last request equal, two waits in the right ranges (0.5–1s,
@@ -958,9 +989,10 @@ cancel() // ctx.Done() is now closed
 >    start of the chapter. An `httptest` server counts calls in a
 >    variable. On call 1 it writes status `529` and an `overloaded_error`
 >    body; after that, a normal reply with the text `Hello!`. Build a
->    real `claude.NewClient` pointed at it, wrap it with `newRetrier`,
->    and replace the retrier's `wait` with a `waitRecorder`'s, so the
->    test doesn't sleep. Run `run` with the input `"Hi\n"`. Check: no
+>    real `claude.NewClient` pointed at it, and wrap it: `sender :=
+>    newRetrier(client, &stderr)`. `newRetrier` put the real `sleep` in
+>    the `wait` field; overwrite that field with a recorder's method, so
+>    the test doesn't sleep: `sender.wait = (&waitRecorder{}).wait`. Run `run` with the input `"Hi\n"`. Check: no
 >    error, `"Hello!\n"` on stdout, 2 calls, and the 529 mentioned on
 >    stderr.
 

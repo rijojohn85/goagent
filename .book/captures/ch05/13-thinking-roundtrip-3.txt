@@ -1,0 +1,8 @@
+> The ball costs $0.05.
+
+If the ball is $0.05, the bat is $1.05 (which is $1.00 more than the ball). Together they cost $1.10.
+[stop: end_turn, tokens in: 91, out: 102]
+> The bat costs $1.05.
+[stop: end_turn, tokens in: 202, out: 12]
+> 
+exit 0

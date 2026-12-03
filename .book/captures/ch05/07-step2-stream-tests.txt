@@ -1,0 +1,8 @@
+=== RUN   TestStreamBuildsTheReply
+--- PASS: TestStreamBuildsTheReply (0.00s)
+=== RUN   TestStreamReturnsAnErrorEvent
+--- PASS: TestStreamReturnsAnErrorEvent (0.00s)
+=== RUN   TestStreamThatEndsEarly
+--- PASS: TestStreamThatEndsEarly (0.00s)
+PASS
+ok  	goagent/claude	0.017s

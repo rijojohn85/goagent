@@ -1,0 +1,4 @@
+--- PASS: TestSendReturnsReply (0.00s)
+--- PASS: TestSendReturnsAPIError (0.00s)
+--- PASS: TestSendReadsRetryHeaders (0.00s)
+ok  	goagent/claude	0.018s

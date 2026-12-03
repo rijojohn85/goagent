@@ -1,0 +1,4 @@
+=== RUN   TestReadEvents
+--- PASS: TestReadEvents (0.00s)
+PASS
+ok  	goagent/claude	0.008s

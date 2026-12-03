@@ -1,0 +1,54 @@
+/usr/local/go/bin/go vet ./...
+/usr/local/go/bin/go test ./...
+--- FAIL: TestRunRemembersTheConversation (0.00s)
+    main_test.go:70: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-s3a/main_test.go:70
+        	Error:      	Not equal: 
+        	            	expected: "Paris.\nAbout 2 million.\n"
+        	            	actual  : "\n\n"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,3 +1,3 @@
+        	            	-Paris.
+        	            	-About 2 million.
+        	            	 
+        	            	+
+        	            	+
+        	Test:       	TestRunRemembersTheConversation
+--- FAIL: TestRunDropsAQuestionThatFailed (0.00s)
+    main_test.go:92: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-s3a/main_test.go:92
+        	Error:      	Not equal: 
+        	            	expected: "Hello!\n"
+        	            	actual  : "\n"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,2 +1,2 @@
+        	            	-Hello!
+        	            	 
+        	            	+
+        	Test:       	TestRunDropsAQuestionThatFailed
+--- FAIL: TestRunSurvivesABusyAPI (0.00s)
+    main_test.go:122: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-s3a/main_test.go:122
+        	Error:      	Not equal: 
+        	            	expected: "Hello!\n"
+        	            	actual  : "\n"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,2 +1,2 @@
+        	            	-Hello!
+        	            	 
+        	            	+
+        	Test:       	TestRunSurvivesABusyAPI
+FAIL
+FAIL	goagent	0.012s
+ok  	goagent/claude	0.024s
+FAIL
+make: *** [Makefile:10: check] Error 1

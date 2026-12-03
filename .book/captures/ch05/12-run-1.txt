@@ -1,0 +1,8 @@
+> Paris.
+[stop: end_turn, tokens in: 54, out: 6]
+> Paris proper has about 2.1 million residents (2021 census), while the wider metropolitan area has roughly 12 to 13 million.
+[stop: end_turn, tokens in: 66, out: 46]
+> You first asked: "What is the capital of France?"
+[stop: end_turn, tokens in: 122, out: 17]
+> 
+exit 0

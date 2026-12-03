@@ -63,3 +63,14 @@ one-line reminder.
 | t.Helper; assert.GreaterOrEqual/Less; assert.ErrorIs / errors.Is; for range N | Ch4 Step 2 | |
 | Channels (brief), select, time.After, ctx.Done/ctx.Err, context.WithCancel | Ch4 Step 3 | Ch11, Ch12 full |
 | Open/closed (named at the retrier: run/chat untouched) | Ch4 Step 3 | Ch7 |
+| Streaming: "stream": true, text/event-stream, event kinds, deltas, cumulative usage | Ch5 intro | Ch6 (input_json_delta) |
+| SSE format by hand (WHATWG rules): blank line ends event, Cut at first colon, comments, joined data lines | Ch5 Step 1 | Ch17 (MCP over HTTP) |
+| strings.Cut, strings.TrimPrefix, strings.Join | Ch5 Step 1 | |
+| Whoever reads the body closes it (post returns unread body) | Ch5 Step 2 | |
+| DRY split of Send into post (tests survive the split) | Ch5 Step 2 | |
+| map[string]any, comma-ok type assertion, delete on a map, nil map can't be written | Ch5 Step 2 | Ch7 |
+| Small decode-only structs per event; json.Marshal sorts map keys; assert.JSONEq | Ch5 Step 2 | |
+| Error event mid-stream reuses newAPIError (DRY); not retryable (half shown) | Ch5 Step 2 | |
+| Value parameter is a copy (req.Stream = true in Stream) | Ch5 Step 2 | |
+| Adapter type (streamer: Stream -> Send); function literal | Ch5 Step 3 | Ch7, Ch15 |
+| Printing moves to whoever sees the words first; fake prints like the real one | Ch5 Step 3 | |

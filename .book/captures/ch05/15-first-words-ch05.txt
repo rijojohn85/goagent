@@ -1,0 +1,3 @@
+# ch05
+Channels are Go's built-in mechanism for communication betwe
+( printf 'Explain Go channels in about 300 words.\n' | ./goagent 2> /dev/null)  0.03s user 0.03s system 4% cpu 1.451 total

@@ -1,0 +1,7 @@
+> I can't read files in this folder from here. To check, run:
+
+grep '^go ' go.mod
+
+That prints the "go" directive, such as "go 1.21". If you paste the contents of go.mod here, I can tell you what it asks for.
+[stop: end_turn, tokens in: 63, out: 130]
+> 

@@ -1,0 +1,5 @@
+> Goroutines hum light,
+channels pass their quiet words,
+garbage swept, clean code.
+[stop: end_turn, tokens in: 60, out: 33]
+> 

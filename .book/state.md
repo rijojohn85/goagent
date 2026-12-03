@@ -44,8 +44,8 @@ repo wins: fix this file.
 | 1 | Hello, model | done |
 | 2 | Typed messages | done |
 | 3 | A chat prompt | done |
-| 4 | When the API says no | written (awaiting user) |
-| 5 | Streaming | planned |
+| 4 | When the API says no | done |
+| 5 | Streaming | written (awaiting user) |
 | 6 | One tool, one round trip (walking skeleton) | planned |
 | 7 | The agent loop and a tool registry | planned |
 | 8 | File tools | planned |
@@ -62,36 +62,37 @@ repo wins: fix this file.
 
 ## Current work
 
-- Chapter: 4, When the API says no
-- Phase: written (awaiting user). File src/04-when-the-api-says-no.md;
-  code in .book/scratch/ch04; captures 01-16 in .book/captures/ch04.
-- Next: user types Ch4; then check their code read-only, mark done, write Ch5
-  (streaming; promise: SSE by hand with bufio, build the same
-  claude.Response from the pieces so chat is unchanged; gap = 4.2s silence
-  for 708 tokens, capture 16).
-- Design: APIError gains RetryAfter time.Duration (retry-after, whole
-  seconds via strconv.Atoi) + unexported shouldRetry (x-should-retry) and
-  method Retryable() (hint wins; else 408/409/429/>=500).
-  newAPIError(status, header, body); helper retryAfter(header).
-  main/retry.go: retrier{next messageSender, log io.Writer, wait func}
-  wraps any messageSender; consts maxTries=5, firstWait=1s; backoff
-  doubles, jitter = backoff/2 + rand.N(backoff/2); retry-after wins;
-  gives up with "gave up after N tries: %w"; sleep(ctx,d) via select on
-  time.After / ctx.Done; newRetrier(next, log). main wraps client.
-  Tests: claude TestSendReadsRetryHeaders (httptest 429 retry-after 3),
-  error_test TestRetryable (table, t.Run); retry_test: waitRecorder fake
-  clock, assertBetween (t.Helper), 4 retrier tests + TestSleepStopsWhenCancelled;
-  main_test TestRunSurvivesABusyAPI (httptest 529 then 200; gap test).
-- Docs (web, 2026-12-03): platform.claude.com/docs/en/api/errors (status
-  list, SDK retry rule 408/409/429/5xx, x-should-retry, retry-after,
-  backoff 0.5-8s, 2 retries default); .../api/rate-limits (retry-after =
-  seconds; spend-cap 429 has none). Context7 /websites/pkg_go_dev_go1_25_3
-  (rand.N generic; time.After fine since Go 1.23).
-- Real: account limit 13,000 req/min, so 429 can't be triggered; 404 carries
-  x-should-retry: false (capture 02). Never show org/workspace id headers.
-- User's code differs: Chat (exported), run(ctx, sender, stdout, stderr,
-  stdin), createResponse (not textReply), module github.com/rijojohn85/goagent,
-  Makefile has -count=1, fakeSender checks ctx.Err().
+- Chapter: 5, Streaming
+- Phase: written (awaiting user). src/05-streaming.md. Code built + verified in .book/scratch/ch05 (final),
+  ch05-s1 / s2a / s2b / s3a (in-between states); captures 01-16 in
+  .book/captures/ch05.
+- Design: claude/events.go readEvents(r, handle func(name, data)) per
+  WHATWG SSE rules (Cut at first colon, drop one space, ":" comment,
+  blank line dispatches, data lines joined "\n", unfinished last event
+  dropped). claude/client.go: post(ctx, req) shared by Send and Stream
+  (DRY; non-200 -> APIError, closes body itself). Request gains Stream bool
+  omitempty. Stream(ctx, req, onText) sets req.Stream, post, readReply.
+  claude/stream.go: readReply + replyBuilder{onText, reply, done, open
+  map[int]map[string]any}; handle switch on event name; deltas text/
+  thinking/signature via addTo (comma-ok type assertion); block_stop ->
+  json.Marshal map -> Unmarshal ContentBlock (keeps raw); error event ->
+  "the reply stream broke off: %w" newAPIError(200, nil, data) (not
+  retryable: half shown). No message_stop -> error. main: streamer
+  {client, out} adapter prints pieces; run prints only the line end;
+  fakeSender gains out io.Writer. TestRunSurvivesABusyAPI answers SSE.
+- Real: thinking stream = content_block_start {thinking:"",signature:""},
+  thinking_delta "", signature_delta (capture 02). Rebuilt thinking block
+  accepted 3/3 (capture 13); without signature_delta -> 400 (capture 14).
+  First 60 chars: Ch4 4.66s vs Ch5 1.45s (capture 15).
+- Docs (web, 2026-12-03): platform.claude.com/docs/en/build-with-claude/
+  streaming (events, deltas, cumulative usage, error event, unknown event
+  types must be tolerated); WHATWG HTML 9.2.6 (SSE parsing rules).
+- Ch4 review of user's code (2026-12-03): make check + race green. Three
+  bugs told to user (verified in a scratch copy): retry.go `backoff :=`
+  inside the loop shadows the outer backoff, so it never doubles (waits
+  ~1-2s every time); Retryable ignores x-should-retry "false" (500 +
+  false -> true); newAPIError drops RetryAfter/shouldRetry when the body
+  isn't JSON. Also firstWait 2s, maxRetries name, Error() value receiver.
 
 ## User's code vs the book's
 
@@ -148,3 +149,5 @@ repo wins: fix this file.
   03.tmpl.md is gone: src/03-chat-prompt.md is now the only source.
 - 2026-12-03 Claude Code: outline changed (Ch6 one tool one round trip, Ch7 loop+registry; user). Ch3 marked done (user's make check green). Ch4 code built + captured; drafting.
 - 2026-12-03 Claude Code: Ch4 written (src/04-when-the-api-says-no.md), mdbook build ok.
+- 2026-12-03 Claude Code: user finished Ch4 (8637f43); reviewed, 3 bugs reported; Ch4 done. Ch5 code built + captured; drafting.
+- 2026-12-03 Claude Code: Ch5 written (src/05-streaming.md), mdbook build ok. Next: user types Ch5; then Ch6 (one tool, one round trip; add input_json_delta to the stream builder; remind user their ContentBlock needs tool_use fields). Gap capture ch05/17.

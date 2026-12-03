@@ -1,0 +1,81 @@
+event: message_start
+data: {"type":"message_start","message":{"model":"claude-haiku-5-5","id":"msg_011CheENAATvqvHrxJyAGDyn","type":"message","role":"assistant","content":[],"container":null,"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":91,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":0},"output_tokens":5,"service_tier":"standard","inference_geo":"global","speed":"standard"},"diagnostics":null}   }
+
+event: content_block_start
+data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
+
+event: ping
+data: {"type": "ping"}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":""}     }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"CAQSnQUKEAgUGAI4AUIIdGhpbmtpbmcSDCIp9P1FRVhQG5OOiBoMQvCpg5zEXAOzK9vEIjCh3wQMgXHTLiAIIE5Ux8dK9p/xpT2lIrZL2O8t8lKKWmUhr/yKWuoqSYyKsAqHKuMqugS/n8DYeAAB/8nMMlnS51dG6Cv9377q/Eu24ghGCTQctBNYVqcRSKAFVJNp43S1PigaBPJnPm197iCFkXWphSJO183HAWpwahVtZlCmEHLujwdTf8fbqd1468jjeLEmBD37jGJCvFuEP+EId+/fSun4GiUJ0Hea+CwZnpSburmxwecvYIqo0MPSbosxjTAdX5cu3pLaiKYuXtE/i8sDu4Qc0pMKvYN3KwDU9p5ZWxUNYRy71hgsRCjqRbdFHnUGSCoQNw8OFcVecpQ+Lp7ZsJgxwjIhZTImRVso67FyJ7usIR2n4mK8OsCJBFa6FXqtOgcXT543+jqciTf4qkEDWYdtXSDGCQg0JYmX9Ebq8njU3fk1rrXKZAMcvjLJDMAMGzDRU7ATyJVXJlnwr7VnayJMzy6Re7t1u6+kKldBCjcOQqS7KCzCUHm7qeElVN5eROyJMBdUjqio8YaVAGBEqccxR/GzWKYpaf1c4D6Iw4972eOBSd9snlgIL0rHas1YMBFiFvQyyuW+L4YrJshrlXnJxv4aPMLIQnA3wcsRvIgoG8Di13Kv52hE+rMAkCFdi7m9dHsgj1nJ8QodvIWp6Fs0cnQEa35n+jgUrPlonKU4BiEWn07EBcGIk990P8pr83dMCw89jGHOnBs5vEf0ySG1wR5bbHF7mpUGJgIkkWgXH9eksgqgYadKabHjo+b7R3R//qK3GZrrNQ4+3+Nece1X+ouY/hSvjQwxvt0ycZtJKu2Gw+A9OsgGiGEYAQ=="}            }
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":0      }
+
+event: content_block_start
+data: {"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}            }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"The ball costs $"}        }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"0.05."}  }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"\n\nLet the ball c"}              }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"ost x."}            }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" The bat costs x + "}             }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"1.00,"}   }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" so x"}      }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" + (x + 1.00"}    }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":") = 1.10,"}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" which gives 2x = "}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"0.10 "} }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"and x = 0.05."}  }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" The bat is"}}
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" then"}      }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" $1.05, and the two"}              }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" add"} }
+
+event: content_block_delta
+data: {"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":" up to $1.10."}            }
+
+event: content_block_stop
+data: {"type":"content_block_stop","index":1          }
+
+event: message_delta
+data: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null,"container":null},"usage":{"input_tokens":91,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":138,"output_tokens_details":{"thinking_tokens":46}}  }
+
+event: message_stop
+data: {"type":"message_stop"      }
+

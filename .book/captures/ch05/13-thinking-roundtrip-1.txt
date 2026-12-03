@@ -1,0 +1,8 @@
+> The ball costs $0.05.
+
+Let the ball cost x. The bat costs x + 1.00, so x + (x + 1.00) = 1.10, which gives 2x = 0.10 and x = 0.05. Check: the bat is $1.05, and $1.05 + $0.05 = $1.10.
+[stop: end_turn, tokens in: 91, out: 145]
+> The bat costs $1.05.
+[stop: end_turn, tokens in: 245, out: 12]
+> 
+exit 0

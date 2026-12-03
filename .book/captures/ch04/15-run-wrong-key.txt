@@ -1,0 +1,3 @@
+# command: ANTHROPIC_API_KEY=wrong ./goagent (typed: Hi, then Ctrl-D)
+> goagent: API error 401 authentication_error: invalid x-api-key (request req_011Chdp2md54cgWx9qj2GF6q)
+> 

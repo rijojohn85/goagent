@@ -1,0 +1,13 @@
+# command: go test -v -run TestRunSurvivesABusyAPI .
+# state: Step 3 + temporary t.Log("
+" + stderr.String()) at the end of TestRunSurvivesABusyAPI
+=== RUN   TestRunSurvivesABusyAPI
+    main_test.go:125: 
+        > goagent: API error 529 overloaded_error: Overloaded (request req_1)
+        goagent: trying again in 600ms (try 2 of 5)
+        [stop: end_turn, tokens in: 0, out: 0]
+        > 
+        
+--- PASS: TestRunSurvivesABusyAPI (0.00s)
+PASS
+ok  	goagent	0.013s

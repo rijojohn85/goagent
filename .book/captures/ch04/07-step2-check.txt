@@ -1,0 +1,6 @@
+# command: make check
+# state: end of Step 2 (retry.go with retrier + Send only; retry_test.go with assertBetween)
+/usr/local/go/bin/go vet ./...
+/usr/local/go/bin/go test ./...
+ok  	goagent	0.012s
+ok  	goagent/claude	0.019s

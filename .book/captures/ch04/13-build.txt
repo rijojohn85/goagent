@@ -1,0 +1,2 @@
+# command: make build
+/usr/local/go/bin/go build -o goagent .

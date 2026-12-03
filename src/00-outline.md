@@ -83,8 +83,8 @@ this list, marked ✓ (done), ▶ (this chapter), or · (later).
 1. **Talk to the model**: one HTTP request, one reply (Chapters 1–2)
 2. **Hold a conversation**: history, errors and retries, streaming
    (Chapters 3–5)
-3. **Tools and the loop**: one tool call by hand, then the agent loop
-   and a tool registry (Chapters 6–7)
+3. **Loop**: one tool call by hand, then the agent loop and a tool
+   registry (Chapters 6–7)
 4. **Tools**: files, the shell, permission, several tools at once
    (Chapters 8–11)
 5. **Stay in control**: cancelling with Ctrl-C, staying inside the context
@@ -124,7 +124,7 @@ takes shortcuts on purpose. Each later chapter removes one:
    with a growing wait, timeouts.
 5. **Streaming.** Read SSE by hand so words print as they arrive.
 
-**Part 2: Tools and the loop**
+**Part 2: The loop**
 
 6. **One tool, one round trip** (walking skeleton). Describe a `read_file`
    tool to Claude. Claude asks for it (`tool_use`), goagent runs it and

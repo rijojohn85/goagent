@@ -43,8 +43,8 @@ repo wins: fix this file.
 | 0 | How this book works (outline) | written |
 | 1 | Hello, model | done |
 | 2 | Typed messages | done |
-| 3 | A chat prompt | written (awaiting user) |
-| 4 | When the API says no | planned |
+| 3 | A chat prompt | done |
+| 4 | When the API says no | written (awaiting user) |
 | 5 | Streaming | planned |
 | 6 | One tool, one round trip (walking skeleton) | planned |
 | 7 | The agent loop and a tool registry | planned |
@@ -62,34 +62,36 @@ repo wins: fix this file.
 
 ## Current work
 
-- Chapter: 3, A chat prompt
-- Phase: awaiting user
-- Design: claude.Request gets `System string omitempty`. ContentBlock gets
-  unexported `raw json.RawMessage` + UnmarshalJSON (keeps bytes, via
-  `type plain ContentBlock`) + MarshalJSON (raw if set) so API blocks
-  (thinking + signature) go back byte for byte. main: systemPrompt const;
-  run(ctx, sender, stdin io.Reader, stdout, stderr) reads lines with
-  bufio.Scanner, "> " prompt on stderr, skips blank lines, prints error and
-  keeps chatting. chat.go: `chat{sender, history}` + `ask(ctx, q)` appends
-  user msg, sends, rolls back on error, appends assistant reply.Content.
-  Tests: main_test (fakeSender with scripted answers + slices.Clone of
-  messages; RemembersTheConversation, DropsAQuestionThatFailed),
-  claude/types_test (TestReplyBlocksGoBackUnchanged), client_test sends System.
-- Discovery (real, captured 09): Haiku 5.5 adaptive thinking is ON by
-  default, display omitted -> {"type":"thinking","thinking":"","signature":..};
-  dropping fields gives 400 "messages.3.content.0.thinking.thinking: Field
-  required". Docs: platform.claude.com/docs/en/build-with-claude/thinking
-  (default on; blocks must go back unmodified), api/messages (system top
-  level; stateless; consecutive same-role merged), working-with-messages.
-- Scratch: goagent/ = final; ch02-final, ch03-step1, ch03-step2, ch03-step3.
-- Captures ch03: 01 gap, 02 step1 check, 03 curl system+history, 04 old
-  tests break, 05 shared-slice failure, 06 step2 check, 07 step3 check,
-  08 build, 09 run hits thinking 400, 10 stdout only, 11 types test fails
-  on old code, 12 step4 check, 13 final run, 14 interactive (pty).
-- Chapter written (src/03-chat-prompt.md, generated from a template that
-  pulls code from scratch files; all blocks verified), mdbook builds.
-- **Next:** when the user says Ch3 works, check their goagent/ (read
-  only), then Ch4 (When the API says no: 429/529, retry-after, backoff).
+- Chapter: 4, When the API says no
+- Phase: written (awaiting user). File src/04-when-the-api-says-no.md;
+  code in .book/scratch/ch04; captures 01-16 in .book/captures/ch04.
+- Next: user types Ch4; then check their code read-only, mark done, write Ch5
+  (streaming; promise: SSE by hand with bufio, build the same
+  claude.Response from the pieces so chat is unchanged; gap = 4.2s silence
+  for 708 tokens, capture 16).
+- Design: APIError gains RetryAfter time.Duration (retry-after, whole
+  seconds via strconv.Atoi) + unexported shouldRetry (x-should-retry) and
+  method Retryable() (hint wins; else 408/409/429/>=500).
+  newAPIError(status, header, body); helper retryAfter(header).
+  main/retry.go: retrier{next messageSender, log io.Writer, wait func}
+  wraps any messageSender; consts maxTries=5, firstWait=1s; backoff
+  doubles, jitter = backoff/2 + rand.N(backoff/2); retry-after wins;
+  gives up with "gave up after N tries: %w"; sleep(ctx,d) via select on
+  time.After / ctx.Done; newRetrier(next, log). main wraps client.
+  Tests: claude TestSendReadsRetryHeaders (httptest 429 retry-after 3),
+  error_test TestRetryable (table, t.Run); retry_test: waitRecorder fake
+  clock, assertBetween (t.Helper), 4 retrier tests + TestSleepStopsWhenCancelled;
+  main_test TestRunSurvivesABusyAPI (httptest 529 then 200; gap test).
+- Docs (web, 2026-12-03): platform.claude.com/docs/en/api/errors (status
+  list, SDK retry rule 408/409/429/5xx, x-should-retry, retry-after,
+  backoff 0.5-8s, 2 retries default); .../api/rate-limits (retry-after =
+  seconds; spend-cap 429 has none). Context7 /websites/pkg_go_dev_go1_25_3
+  (rand.N generic; time.After fine since Go 1.23).
+- Real: account limit 13,000 req/min, so 429 can't be triggered; 404 carries
+  x-should-retry: false (capture 02). Never show org/workspace id headers.
+- User's code differs: Chat (exported), run(ctx, sender, stdout, stderr,
+  stdin), createResponse (not textReply), module github.com/rijojohn85/goagent,
+  Makefile has -count=1, fakeSender checks ctx.Err().
 
 ## User's code vs the book's
 
@@ -144,3 +146,5 @@ repo wins: fix this file.
   plain-word aids (bank-letter example, why it fails only sometimes, a table
   of what each block is sent as, the endless-loop chain, whiteboard copy).
   03.tmpl.md is gone: src/03-chat-prompt.md is now the only source.
+- 2026-12-03 Claude Code: outline changed (Ch6 one tool one round trip, Ch7 loop+registry; user). Ch3 marked done (user's make check green). Ch4 code built + captured; drafting.
+- 2026-12-03 Claude Code: Ch4 written (src/04-when-the-api-says-no.md), mdbook build ok.

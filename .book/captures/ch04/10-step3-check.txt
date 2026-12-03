@@ -1,0 +1,6 @@
+# command: make check
+# state: end of Step 3 (sleep, newRetrier, main wraps client, TestRunSurvivesABusyAPI, TestSleepStopsWhenCancelled)
+/usr/local/go/bin/go vet ./...
+/usr/local/go/bin/go test ./...
+ok  	goagent	0.013s
+ok  	goagent/claude	0.013s

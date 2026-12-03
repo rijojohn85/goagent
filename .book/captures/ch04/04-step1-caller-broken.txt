@@ -1,0 +1,13 @@
+# command: make check
+# state: error.go changed, client.go still calls newAPIError(status, raw)
+/usr/local/go/bin/go vet ./...
+# goagent/claude
+claude/client.go:61:44: not enough arguments in call to newAPIError
+	have (int, []byte)
+	want (int, http.Header, []byte)
+# goagent/claude
+# [goagent/claude]
+vet: claude/client.go:61:47: not enough arguments in call to newAPIError
+	have (int, []byte)
+	want (int, http.Header, []byte)
+make: *** [Makefile:9: check] Error 1

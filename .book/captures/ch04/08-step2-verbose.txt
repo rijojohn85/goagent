@@ -1,0 +1,10 @@
+=== RUN   TestRetrierTriesAgainWhenBusy
+--- PASS: TestRetrierTriesAgainWhenBusy (0.00s)
+=== RUN   TestRetrierWaitsAsLongAsTheAPIAsks
+--- PASS: TestRetrierWaitsAsLongAsTheAPIAsks (0.00s)
+=== RUN   TestRetrierGivesUpAfterMaxTries
+--- PASS: TestRetrierGivesUpAfterMaxTries (0.00s)
+=== RUN   TestRetrierDoesNotRetryAMistake
+--- PASS: TestRetrierDoesNotRetryAMistake (0.00s)
+PASS
+ok  	goagent	0.007s

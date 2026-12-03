@@ -51,3 +51,15 @@ one-line reminder.
 | Thinking blocks (adaptive, on by default, display omitted, signature) | Ch3 Step 4 | Ch6 |
 | json.Marshaler / Unmarshaler, json.RawMessage, `type plain T` trick, copy data | Ch3 Step 4 | |
 | Write the failing test first for a flaky bug | Ch3 Step 4 | |
+| Response headers: curl -i, http.Header.Get, w.Header().Set before WriteHeader | Ch4 intro + Step 1 | |
+| Retryable vs not (429/5xx/529 vs 400/401/404); retry-after, x-should-retry | Ch4 intro + Step 1 | Ch5 (mid-stream errors) |
+| switch (value cases, no fall-through; bare switch, comma cases) | Ch4 Step 1 | |
+| strconv.Atoi; time.Duration math and conversion | Ch4 Step 1 | |
+| Table tests, t.Run, go test -v -run 'A|B', subtest names | Ch4 Step 1 | |
+| Wrapper that satisfies the same interface (retrier around messageSender) | Ch4 Step 2 | Ch7 |
+| Backoff (doubling) + jitter; math/rand/v2 rand.N (generic) | Ch4 Step 2 | |
+| Function-typed struct field; method value (clock.wait) | Ch4 Step 2 | Ch7 |
+| Faking the clock (waitRecorder) | Ch4 Step 2 | Ch12 |
+| t.Helper; assert.GreaterOrEqual/Less; assert.ErrorIs / errors.Is; for range N | Ch4 Step 2 | |
+| Channels (brief), select, time.After, ctx.Done/ctx.Err, context.WithCancel | Ch4 Step 3 | Ch11, Ch12 full |
+| Open/closed (named at the retrier: run/chat untouched) | Ch4 Step 3 | Ch7 |

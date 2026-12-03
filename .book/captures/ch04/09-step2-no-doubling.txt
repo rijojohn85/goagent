@@ -1,0 +1,11 @@
+# command: go test -run TestRetrierTriesAgainWhenBusy .
+# state: Step 2 with "backoff *= 2" commented out on purpose
+--- FAIL: TestRetrierTriesAgainWhenBusy (0.00s)
+    retry_test.go:63: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch04/retry_test.go:42
+        	            				/home/rijojohn/goagent-book/.book/scratch/ch04/retry_test.go:63
+        	Error:      	"704.615287ms" is not greater than or equal to "1s"
+        	Test:       	TestRetrierTriesAgainWhenBusy
+FAIL
+FAIL	goagent	0.012s
+FAIL

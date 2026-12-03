@@ -1,0 +1,4 @@
+# command: ./goagent (typed: Capital of France? then Ctrl-D)
+> Paris.
+[stop: end_turn, tokens in: 52, out: 6]
+> 

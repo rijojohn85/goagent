@@ -1,0 +1,5 @@
+# command: time (printf 'Explain Go channels in about 300 words.
+' | ./goagent > /dev/null)
+> [stop: end_turn, tokens in: 60, out: 708]
+> 
+( printf 'Explain Go channels in about 300 words.\n' | ./goagent > /dev/null;   0.04s user 0.02s system 1% cpu 4.206 total

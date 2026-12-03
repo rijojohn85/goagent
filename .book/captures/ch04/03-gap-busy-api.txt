@@ -1,0 +1,25 @@
+# command: go test -run TestRunSurvivesABusyAPI .
+# state: Chapter 3 code + the busy-API test (no retrying yet)
+--- FAIL: TestRunSurvivesABusyAPI (0.00s)
+    main_test.go:119: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch04/main_test.go:119
+        	Error:      	Not equal: 
+        	            	expected: "Hello!\n"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,2 +1 @@
+        	            	-Hello!
+        	            	 
+        	Test:       	TestRunSurvivesABusyAPI
+    main_test.go:120: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch04/main_test.go:120
+        	Error:      	Not equal: 
+        	            	expected: 2
+        	            	actual  : 1
+        	Test:       	TestRunSurvivesABusyAPI
+FAIL
+FAIL	goagent	0.015s
+FAIL

@@ -1,0 +1,4 @@
+=== RUN   TestRunSurvivesABusyAPI
+--- PASS: TestRunSurvivesABusyAPI (0.00s)
+PASS
+ok  	goagent	0.013s

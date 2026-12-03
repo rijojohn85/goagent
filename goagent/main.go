@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -17,6 +18,7 @@ const (
 	maxTokens    = 1024
 	apiURL       = "https://api.anthropic.com"
 	apiKeyEnvVar = "ANTHROPIC_API_KEY"
+	systemPrompt = "You are goagent, an assistant in a terminal. Answer in plain text, without Markdown. Keep answers short."
 )
 
 func fail(format string, args ...any) {
@@ -29,13 +31,8 @@ func main() {
 	if len(apiKey) == 0 {
 		fail("Anthropic API key not set, export it as %s", apiKeyEnvVar)
 	}
-	words := os.Args[1:]
-	if len(words) == 0 {
-		fail("useage: goagent 'your question'")
-	}
-	prompt := strings.Join(words, " ")
 	client := claude.NewClient(apiKey, apiURL, &http.Client{Timeout: time.Minute * 2})
-	err := run(context.Background(), client, prompt, os.Stdout, os.Stderr)
+	err := run(context.Background(), client, os.Stdout, os.Stderr, os.Stdin)
 	if err != nil {
 		fail("error: %v", err)
 	}
@@ -45,23 +42,30 @@ type messageSender interface {
 	Send(ctx context.Context, req claude.Request) (*claude.Response, error)
 }
 
-func run(ctx context.Context, sender messageSender, prompt string, stdout, stderr io.Writer) error {
-	contentBlock := claude.TextBlock(prompt)
-	message := claude.Message{
-		Role:    claude.RoleUser,
-		Content: []claude.ContentBlock{contentBlock},
+func run(ctx context.Context, sender messageSender, stdout, stderr io.Writer, stdin io.Reader) error {
+	scanner := bufio.NewScanner(stdin)
+	chat := &Chat{
+		sender:  sender,
+		history: []claude.Message{},
 	}
-	req := claude.Request{
-		Model:     model,
-		MaxTokens: maxTokens,
-		Messages:  []claude.Message{message},
+	for {
+		fmt.Fprintf(stderr, "> ")
+		if !scanner.Scan() {
+			break
+		}
+		prompt := strings.TrimSpace(scanner.Text())
+		if prompt == "" {
+			continue
+		}
+		response, err := chat.ask(ctx, prompt)
+		if err != nil {
+			fmt.Fprintf(stderr, "goagent: %v\n", err)
+			continue
+		}
+		fmt.Fprintf(stdout, "%s", response.Text())
+		fmt.Fprintf(stderr, "[stop: %s, tokens in: %d, out: %d]\n",
+			response.StopReason, response.Usage.InputTokens, response.Usage.OutputTokens)
 	}
-	response, err := sender.Send(ctx, req)
-	if err != nil {
-		return err
-	}
-	fmt.Fprintf(stdout, "%s", response.Text())
-	fmt.Fprintf(stderr, "[stop: %s, tokens in: %d, out: %d]\n",
-		response.StopReason, response.Usage.InputTokens, response.Usage.OutputTokens)
-	return nil
+	fmt.Fprintln(stderr, "Exiting goagent.")
+	return scanner.Err()
 }

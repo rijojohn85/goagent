@@ -4,6 +4,8 @@
 package claude
 
 import (
+	"encoding/json"
+	"slices"
 	"strings"
 )
 
@@ -15,7 +17,26 @@ const (
 type ContentBlock struct {
 	Type string `json:"type"`
 	Text string `json:"text,omitempty"`
+	raw  json.RawMessage
 }
+
+func (b *ContentBlock) UnmarshalJSON(data []byte) error {
+	type plain ContentBlock
+
+	if err := json.Unmarshal(data, (*plain)(b)); err != nil {
+		return err
+	}
+	b.raw = slices.Clone(data)
+	return nil
+}
+func (b ContentBlock) MarshalJSON() ([]byte, error) {
+	if b.raw != nil {
+		return slices.Clone(b.raw), nil
+	}
+	type plain ContentBlock
+	return json.Marshal((*plain)(&b))
+}
+
 type Usage struct {
 	InputTokens  int `json:"input_tokens"`
 	OutputTokens int `json:"output_tokens"`
@@ -35,6 +56,7 @@ type Message struct {
 type Request struct {
 	Model     string    `json:"model"`
 	MaxTokens int       `json:"max_tokens"`
+	System    string    `json:"system,omitempty"`
 	Messages  []Message `json:"messages"`
 }
 

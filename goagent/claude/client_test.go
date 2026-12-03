@@ -26,13 +26,13 @@ func TestSendReturnsReply(t *testing.T) {
 		assert.Equal(t, http.MethodPost, r.Method)
 		body, err := io.ReadAll(r.Body)
 		assert.NoError(t, err)
-		assert.JSONEq(t, `{"model":"claude-haiku-5-5","max_tokens":1024,"messages":[{"role":"user","content":[{"type":"text","text":"Hello"}]}]}`, string(body))
+		assert.JSONEq(t, `{"model":"claude-haiku-5-5","max_tokens":1024,"messages":[{"role":"user","content":[{"type":"text","text":"Hello"}]}], "system": "You are a helpful assistant."}`, string(body))
 		assert.NoError(t, r.Body.Close())
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(`{"id":"response-id","model":"claude-haiku-5-5","content":[{"type":"text","text":"Hello, world!"}],"stop_reason":"stop","usage":{"input_tokens":5,"output_tokens":5}}`))
 	}
 	client := fakeAPI(t, handler)
-	clientRequest := Request{Model: "claude-haiku-5-5", MaxTokens: 1024, Messages: []Message{{Role: RoleUser, Content: []ContentBlock{{Type: "text", Text: "Hello"}}}}}
+	clientRequest := Request{Model: "claude-haiku-5-5", MaxTokens: 1024, Messages: []Message{{Role: RoleUser, Content: []ContentBlock{{Type: "text", Text: "Hello"}}}}, System: "You are a helpful assistant."}
 	clientResponse, err := client.Send(t.Context(), clientRequest)
 	require.NoError(t, err)
 	require.Equal(t, "Hello, world!", clientResponse.Content[0].Text)

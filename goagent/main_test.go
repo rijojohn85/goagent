@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/rijojohn85/goagent/claude"
@@ -10,52 +11,52 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+type answer struct {
+	reply *claude.Response
+	err   error
+}
+
 type fakeSender struct {
-	got      claude.Request
-	response *claude.Response
-	err      error
+	got     []claude.Request
+	answers []answer
 }
 
 func (f *fakeSender) Send(ctx context.Context, req claude.Request) (*claude.Response, error) {
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	f.got = req
-	return f.response, f.err
+	f.got = append(f.got, req)
+	return f.answers[len(f.got)-1].reply, f.answers[len(f.got)-1].err
 }
 
-func TestRunPrintsAnswer(t *testing.T) {
-	response := &claude.Response{
-		ID:         "response-id",
-		Model:      model,
-		Content:    []claude.ContentBlock{{Type: "text", Text: "The capital of India is New Delhi"}},
-		StopReason: "stop",
-		Usage:      claude.Usage{InputTokens: 5, OutputTokens: 5},
+func createResponse(text string) *claude.Response {
+	return &claude.Response{
+		Content:    []claude.ContentBlock{claude.TextBlock(text)},
+		StopReason: "end_turn",
+		Usage:      claude.Usage{InputTokens: 10, OutputTokens: 2},
 	}
-	sender := fakeSender{
-		response: response,
-		err:      nil,
-	}
+}
 
-	outBuf := bytes.Buffer{}
-	errBuf := bytes.Buffer{}
-	err := run(t.Context(), &sender, "What is the capital of India?", &outBuf, &errBuf)
+func TestRunReturnsMultipleResponses(t *testing.T) {
+	answers := []answer{
+		{
+			reply: createResponse("Paris"),
+			err:   nil,
+		},
+		{
+			reply: createResponse("The population of Paris is 2.1 million."),
+			err:   nil,
+		},
+	}
+	inputs := strings.NewReader("What is the capital of France?\nWhat is it's population?\n")
+	fake := &fakeSender{answers: answers}
+	var stdout, stderr bytes.Buffer
+	err := run(t.Context(), fake, &stdout, &stderr, inputs)
 	require.NoError(t, err)
-	assert.Equal(t, "The capital of India is New Delhi\n", outBuf.String())
-	assert.Equal(t, "[stop: stop, tokens in: 5, out: 5]\n", errBuf.String())
-}
-
-func TestRunReturnsError(t *testing.T) {
-	sender := fakeSender{
-		err: &claude.APIError{StatusCode: 404, Type: "not_found", Message: "Resource not found", RequestID: "req-123"},
-	}
-	outBuf := bytes.Buffer{}
-	errBuf := bytes.Buffer{}
-	err := run(t.Context(), &sender, "What is the capital of India?", &outBuf, &errBuf)
-	var apiErr *claude.APIError
-	require.ErrorAs(t, err, &apiErr)
-	require.Equal(t, 404, err.(*claude.APIError).StatusCode)
-	require.Equal(t, "not_found", err.(*claude.APIError).Type)
-	require.Equal(t, "Resource not found", err.(*claude.APIError).Message)
-	require.Equal(t, "req-123", err.(*claude.APIError).RequestID)
+	assert.Equal(t, "Paris\nThe population of Paris is 2.1 million.\n", stdout.String())
+	assert.Equal(t, []claude.Message{
+		{Role: "user", Content: []claude.ContentBlock{claude.TextBlock("What is the capital of France?")}},
+		{Role: "assistant", Content: []claude.ContentBlock{claude.TextBlock("Paris")}},
+		{Role: "user", Content: []claude.ContentBlock{claude.TextBlock("What is it's population?")}},
+	}, fake.got[1].Messages)
 }

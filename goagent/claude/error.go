@@ -24,6 +24,8 @@ func (e *APIError) Retryable() bool {
 	switch {
 	case e.shouldRetry == "true":
 		return true
+	case e.shouldRetry == "false": // the API's own answer wins over the status
+		return false
 	case e.StatusCode >= 500, e.StatusCode == 429, e.StatusCode == 408, e.StatusCode == 409:
 		return true
 	default:
@@ -52,15 +54,18 @@ func newAPIError(status int, header http.Header, body []byte) *APIError {
 		RequestID string `json:"request_id"`
 	}
 
-	if err := json.Unmarshal(body, &wire); err != nil || wire.Error.Type == "" {
-		return &APIError{StatusCode: status, Message: string(body)}
-	}
-	return &APIError{
+	// The headers count even when the body isn't JSON (a proxy's HTML page).
+	apiErr := &APIError{
 		StatusCode:  status,
-		Type:        wire.Error.Type,
-		Message:     wire.Error.Message,
-		RequestID:   wire.RequestID,
 		RetryAfter:  retryAfterFromHeader(header),
 		shouldRetry: header.Get("x-should-retry"),
 	}
+	if err := json.Unmarshal(body, &wire); err != nil || wire.Error.Type == "" {
+		apiErr.Message = string(body)
+		return apiErr
+	}
+	apiErr.Type = wire.Error.Type
+	apiErr.Message = wire.Error.Message
+	apiErr.RequestID = wire.RequestID
+	return apiErr
 }

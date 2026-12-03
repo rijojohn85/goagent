@@ -59,8 +59,8 @@ func TestRetrierTriesAgainWhenBusy(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "Hello\n", resp.Text())
 	assert.Equal(t, 2, len(w.waits))
-	assertBetween(t, w.waits[0], 0, 2*time.Second)
-	assertBetween(t, w.waits[1], 0, 4*time.Second)
+	assertBetween(t, w.waits[0], firstWait/2, firstWait) // 1s to 2s
+	assertBetween(t, w.waits[1], firstWait, 2*firstWait) // doubled: 2s to 4s
 	assert.Contains(t, buf.String(), "Retryable error occurred")
 }
 

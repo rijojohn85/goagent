@@ -39,12 +39,12 @@ func (r *retrier) Send(ctx context.Context, req claude.Request) (*claude.Respons
 		if !apiErr.Retryable() {
 			return resp, err
 		}
-		backoff := getWaitWithJitter(backoff)
+		pause := getWaitWithJitter(backoff) // a new name: backoff itself must survive to double
 		if apiErr.RetryAfter > 0 {
-			backoff = apiErr.RetryAfter
+			pause = apiErr.RetryAfter
 		}
-		fmt.Fprintln(r.log, "Retryable error occurred, retrying...", "attempt:", i+1, "backoff:", backoff)
-		if err := r.wait(ctx, backoff); err != nil {
+		fmt.Fprintln(r.log, "Retryable error occurred, retrying...", "attempt:", i+1, "backoff:", pause)
+		if err := r.wait(ctx, pause); err != nil {
 			return resp, err
 		}
 		backoff *= 2

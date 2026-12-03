@@ -1,7 +1,9 @@
 package claude
 
 import (
+	"net/http"
 	"testing"
+	"time"
 )
 
 func createAPIError(shouldRetry string, status int) APIError {
@@ -32,7 +34,7 @@ func TestAPIError_Retryable(t *testing.T) {
 		},
 		{
 			name: "should not retry when x-should-retry is false",
-			e:    createAPIError("false", 401),
+			e:    createAPIError("false", 500), // 500 alone would be retried: the hint must win
 			want: false,
 		},
 		{
@@ -70,5 +72,23 @@ func TestAPIError_Retryable(t *testing.T) {
 				t.Errorf("Test: %s: Retryable() = %v, want %v", tt.name, got, tt.want)
 			}
 		})
+	}
+}
+
+func TestNewAPIErrorKeepsHeadersWhenBodyIsNotJSON(t *testing.T) {
+	header := http.Header{}
+	header.Set("retry-after", "7")
+	header.Set("x-should-retry", "false")
+
+	got := newAPIError(503, header, []byte("<html>busy</html>"))
+
+	if got.Message != "<html>busy</html>" {
+		t.Errorf("Message = %q, want the raw body", got.Message)
+	}
+	if got.RetryAfter != 7*time.Second {
+		t.Errorf("RetryAfter = %v, want 7s", got.RetryAfter)
+	}
+	if got.Retryable() {
+		t.Errorf("Retryable() = true, want false: x-should-retry said false")
 	}
 }

@@ -151,3 +151,4 @@ repo wins: fix this file.
 - 2026-12-03 Claude Code: Ch4 written (src/04-when-the-api-says-no.md), mdbook build ok.
 - 2026-12-03 Claude Code: user finished Ch4 (8637f43); reviewed, 3 bugs reported; Ch4 done. Ch5 code built + captured; drafting.
 - 2026-12-03 Claude Code: Ch5 written (src/05-streaming.md), mdbook build ok. Next: user types Ch5; then Ch6 (one tool, one round trip; add input_json_delta to the stream builder; remind user their ContentBlock needs tool_use fields). Gap capture ch05/17.
+- 2026-12-03 Claude Code: at the user's request, fixed the 3 Ch4 bugs in goagent/ (retry.go pause name; Retryable honors "false"; newAPIError keeps headers on non-JSON body) + regression tests. Not committed.

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -54,4 +55,25 @@ func TestSendReturnsAPIError(t *testing.T) {
 	assert.Equal(t, "invalid_request_error", apiErr.Type)
 	assert.Equal(t, "Invalid request", apiErr.Message)
 	assert.Equal(t, "req-123", apiErr.RequestID)
+}
+
+func TestSendReturnsRetryableAPIError(t *testing.T) {
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("x-should-retry", "true")
+		w.Header().Set("retry-after", "5")
+		w.WriteHeader(http.StatusTooManyRequests)
+		w.Write([]byte(`{"type":"error","error":{"type":"server_error","message":"Internal server error"},"request_id":"req-456"}`))
+	}
+	client := fakeAPI(t, handler)
+	clientRequest := Request{Model: "claude-haiku-5-5", MaxTokens: 1024, Messages: []Message{{Role: RoleUser, Content: []ContentBlock{{Type: "text", Text: "Hello"}}}}}
+	_, err := client.Send(t.Context(), clientRequest)
+	var apiErr *APIError
+
+	require.ErrorAs(t, err, &apiErr)
+	assert.Equal(t, http.StatusTooManyRequests, apiErr.StatusCode)
+	assert.Equal(t, "server_error", apiErr.Type)
+	assert.Equal(t, "Internal server error", apiErr.Message)
+	assert.Equal(t, "req-456", apiErr.RequestID)
+	assert.True(t, apiErr.Retryable())
+	assert.Equal(t, 5*time.Second, apiErr.RetryAfter)
 }

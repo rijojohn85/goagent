@@ -52,7 +52,7 @@ func (c *Client) Send(ctx context.Context, req Request) (*Response, error) {
 		return nil, fmt.Errorf("failed to read response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, newAPIError(resp.StatusCode, raw)
+		return nil, newAPIError(resp.StatusCode, resp.Header, raw)
 	}
 	var response Response
 	err = json.Unmarshal(raw, &response)

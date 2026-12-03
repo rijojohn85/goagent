@@ -32,7 +32,10 @@ func main() {
 		fail("Anthropic API key not set, export it as %s", apiKeyEnvVar)
 	}
 	client := claude.NewClient(apiKey, apiURL, &http.Client{Timeout: time.Minute * 2})
-	err := run(context.Background(), client, os.Stdout, os.Stderr, os.Stdin)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	retrier := newRetrier(client, os.Stderr)
+	err := run(ctx, retrier, os.Stdout, os.Stderr, os.Stdin)
 	if err != nil {
 		fail("error: %v", err)
 	}

@@ -461,51 +461,209 @@ lines too.)
 
 ### Putting a block together from pieces
 
-Now the events. Each block arrives in pieces: it starts with its fields
-empty, deltas add to one field or another, and at the end it's finished.
-While it's being built, we need somewhere to keep it that can hold any of
-its fields, including ones we don't know about. A Go struct can't do
-that; a **map** can.
+Now the events. This part is easier to follow with a picture first, then
+the Go.
 
-`map[string]any` is a map from field names to values of any type. `any`
-means "a value of any type at all". `json.Unmarshal` into a
-`map[string]any` keeps every field of a JSON object: strings as Go
-strings, numbers as `float64`, nested objects as more maps.
+#### The idea: a block is filled in, piece by piece
+
+Take the text block from the test at the end of this step. The API sends
+it as four events. Here they are, with the block as it looks after each
+one:
+
+```text
+ event                         the block so far
+ ────────────────────────────  ─────────────────────────────────────────
+ content_block_start  index 1  {"type":"text", "text":""}
+                                                    ▲ empty for now
+ content_block_delta  index 1  {"type":"text", "text":"The ball"}
+   text_delta "The ball"                            ▲ piece added at the end
+ content_block_delta  index 1  {"type":"text", "text":"The ball costs $0.05."}
+   text_delta " costs $0.05."                                ▲ and another
+ content_block_stop   index 1  finished: becomes reply.Content[1]
+```
+
+That's all there is to it:
+
+1. **Start**: the block arrives with its fields **empty**.
+2. **Delta**: each delta says "add this piece to the end of field X".
+3. **Stop**: the block is finished, and goes into the reply.
+
+A thinking block works the same way. Only the field names are different:
+`thinking_delta` adds to `"thinking"`, `signature_delta` adds to
+`"signature"`:
+
+```text
+ event                          the block so far
+ ─────────────────────────────  ─────────────────────────────────────────────────
+ content_block_start  index 0   {"type":"thinking", "thinking":"", "signature":""}
+ content_block_delta  index 0   {"type":"thinking", "thinking":"", "signature":""}
+   thinking_delta ""                                 ▲ adds nothing here
+ content_block_delta  index 0   {"type":"thinking", "thinking":"", "signature":"CAQS3wUK"}
+   signature_delta "CAQS3wUK"                                       ▲ filled in
+ content_block_stop   index 0   finished: becomes reply.Content[0]
+```
+
+The `index` says **which** block a piece belongs to. Index 0 is the
+first block of the reply, index 1 the second, and so on. That's how
+`content_block_delta index 1` knows to go to the text block and not the
+thinking block.
+
+#### Where to keep a block while it's being filled in
+
+We need a place to hold a half-built block. Could it be a
+`ContentBlock`? No: `ContentBlock` only has `Type` and `Text`. It has no
+`Thinking` or `Signature` field, so `signature_delta` would have nowhere
+to go. And next chapter adds tool blocks, with yet more fields.
+
+What we want is a container that holds **any** field name with **any**
+value, like the JSON object itself. In Go, that's a **map**:
+
+```go
+map[string]any // keys are field names; values can be of any type
+```
+
+`any` means "a value of any type at all". When `json.Unmarshal` decodes
+into a `map[string]any`, it keeps **every** field of the JSON object,
+even ones we never planned for:
 
 ```go
 var block map[string]any
-json.Unmarshal([]byte(`{"type":"text","text":""}`), &block)
-// block is map[string]any{"type": "text", "text": ""}
+json.Unmarshal([]byte(`{"type":"thinking","thinking":"","signature":""}`), &block)
+// block is now map[string]any{
+//     "type":      "thinking",
+//     "thinking":  "",
+//     "signature": "",
+// }
 ```
 
-To add a piece to `block["text"]`, we have to get the string out first.
-`block["text"]` has type `any`, and Go won't let you add strings to an
-`any`: you have to say which type you expect. That's a **type assertion**,
-`value.(string)`. With two results it doesn't crash when it's wrong:
+Side by side:
 
-```go
-text, ok := block["text"].(string)
-// it's a string: text is that string, ok is true
-// it isn't, or the field isn't there: text is "", ok is false
+```text
+ JSON from content_block_start            map[string]any in Go
+ ─────────────────────────────            ───────────────────────────
+ {                                         key          value (type any)
+   "type":      "thinking",       ──►      "type"       "thinking"
+   "thinking":  "",               ──►      "thinking"   ""
+   "signature": ""                ──►      "signature"  ""
+ }
 ```
 
-We don't even need `ok`. If the field isn't there yet, `""` is exactly
-the right start. So adding a piece is one helper:
+#### Adding a piece: `addTo`
+
+To add `"CAQS3wUK"` to `block["signature"]`, we need the string that's
+in there now. But `block["signature"]` has type `any`, and Go won't let
+you add strings to an `any`: you have to say which type you expect. That's
+a **type assertion**, `value.(string)`. Written with two results, it
+never crashes:
 
 ```go
+text, ok := block["signature"].(string)
+```
+
+| What's in `block["signature"]` | `text` | `ok` |
+|---|---|---|
+| a string, like `"CAQS"` | `"CAQS"` | `true` |
+| nothing: the field isn't there | `""` | `false` |
+| something else, like the number `3` | `""` | `false` |
+
+Look at the middle row. If a field isn't there yet, we get `""`, which
+is exactly the right place to start adding pieces. So we don't need `ok`
+at all, and we can drop it with `_`. Adding a piece is then two lines:
+read what's there (or `""`), and store it back with the piece on the end.
+
+```go
+// addTo adds piece to the end of the text in block[field].
 func addTo(block map[string]any, field, piece string)
 ```
 
-When `content_block_stop` arrives, the block is finished. Turn the map
-into JSON with `json.Marshal`, and decode that JSON into a
-`ContentBlock` with `json.Unmarshal`, the same way `Send` decodes the
-blocks of a whole reply. Remember Chapter 3: a `ContentBlock` that came
-from JSON keeps those exact bytes, and sends them back byte for byte. So
-the finished thinking block goes back to the API as
-`{"signature":"...","thinking":"","type":"thinking"}`, with every field
-it came with. (The fields come out in a different order, because
-`json.Marshal` sorts a map's keys. JSON doesn't care about order, and,
-as you'll see in "Try it", neither does the API.)
+Here's `addTo` running on the two blocks above. This is real output from
+a small program that calls `addTo` once per delta and prints the block
+as JSON after each call:
+
+```
+content_block_start          {"text":"","type":"text"}
+text_delta "The ball"        {"text":"The ball","type":"text"}
+text_delta " costs $0.05."   {"text":"The ball costs $0.05.","type":"text"}
+
+content_block_start          {"signature":"","thinking":"","type":"thinking"}
+thinking_delta ""            {"signature":"","thinking":"","type":"thinking"}
+signature_delta "CAQS3wUK"   {"signature":"CAQS3wUK","thinking":"","type":"thinking"}
+```
+
+(The keys come out sorted, `signature` before `thinking` before `type`.
+`json.Marshal` always sorts a map's keys. More on that below.)
+
+#### Finishing a block: map → JSON → `ContentBlock`
+
+When `content_block_stop` arrives, the map holds the whole block. But
+`reply.Content` is a `[]ContentBlock`, not a list of maps. How do we turn
+one into the other?
+
+We already have code that turns JSON into a `ContentBlock`: it's what
+`Send` uses for every block of a whole reply, and since Chapter 3 it
+keeps the block's exact bytes so it can send them back unchanged. So we
+don't write anything new. We turn the map **back into JSON**, and
+decode that JSON like any other block:
+
+```text
+ the finished map                  json.Marshal(block)
+ ┌──────────────────────────────┐        │
+ │ "type"      → "thinking"     │        ▼
+ │ "thinking"  → ""             │  {"signature":"CAQS3wUK","thinking":"","type":"thinking"}
+ │ "signature" → "CAQS3wUK"     │        │
+ └──────────────────────────────┘        │  json.Unmarshal(raw, &finished)
+                                         ▼
+                        ContentBlock{
+                            Type: "thinking",
+                            Text: "",
+                            raw:  {"signature":"CAQS3wUK","thinking":"","type":"thinking"},
+                        }
+                                         │  append to b.reply.Content
+                                         ▼
+                        reply.Content = [ thinking block, ... ]
+```
+
+Look at `raw`. It holds **every** field, `signature` included, even
+though `ContentBlock` has no `Signature` field. So when this reply goes
+back to the API on the next turn, `MarshalJSON` sends those exact bytes,
+and the API gets its signature back. That's why we don't build the
+`ContentBlock` by hand: setting `Type` and `Text` ourselves would lose
+`signature`, and leave `raw` empty.
+
+Why the trip through JSON, and not straight from map to struct? Because
+the only door into `ContentBlock` that fills in `raw` is
+`UnmarshalJSON`, and it takes JSON. Making JSON from the map is one call,
+so we use that door instead of building a second one.
+
+One difference from a non-streamed reply: the keys are in a different
+order. A whole reply sends `{"type":"thinking","thinking":"","signature":"..."}`;
+ours is `{"signature":"...","thinking":"","type":"thinking"}`, because
+`json.Marshal` sorts a map's keys. JSON doesn't care about the order of
+keys, and, as you'll see in "Try it", neither does the API.
+
+#### Two blocks at once: the index
+
+A reply can have more than one block, so the builder keeps each
+half-built block under its `index`. Here's the whole test stream from
+the end of this step, with what's waiting to be finished (`open`) and
+what's done (`reply.Content`) after each event:
+
+```text
+ event                            open (still being filled in)     reply.Content (finished)
+ ───────────────────────────────  ───────────────────────────────  ──────────────────────────
+ content_block_start  index 0     0: thinking, signature ""        (empty)
+ content_block_delta  index 0     0: thinking, signature ""        (empty)
+ content_block_delta  index 0     0: thinking, signature "CAQS…"   (empty)
+ content_block_stop   index 0     (empty)                          [thinking]
+ content_block_start  index 1     1: text ""                       [thinking]
+ content_block_delta  index 1     1: text "The ball"               [thinking]
+ content_block_delta  index 1     1: text "The ball costs $0.05."  [thinking]
+ content_block_stop   index 1     (empty)                          [thinking, text]
+```
+
+A block moves from left to right: it starts in `open`, gets filled in
+there, and moves to `reply.Content` when it stops. The next section
+builds the struct that holds both columns.
 
 ### The reply builder
 

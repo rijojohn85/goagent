@@ -1,0 +1,10 @@
+content_block_start          {"text":"","type":"text"}
+text_delta "The ball"        {"text":"The ball","type":"text"}
+text_delta " costs $0.05."   {"text":"The ball costs $0.05.","type":"text"}
+
+content_block_start          {"signature":"","thinking":"","type":"thinking"}
+thinking_delta ""            {"signature":"","thinking":"","type":"thinking"}
+signature_delta "CAQS3wUK"   {"signature":"CAQS3wUK","thinking":"","type":"thinking"}
+
+missing field: "" false
+not a string:  "" false

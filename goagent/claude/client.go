@@ -29,6 +29,27 @@ func NewClient(apiKey, baseURL string, httpClient *http.Client) *Client {
 }
 
 func (c *Client) Send(ctx context.Context, req Request) (*Response, error) {
+	resp, err := c.post(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read response: %w", err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, newAPIError(resp.StatusCode, resp.Header, raw)
+	}
+	var response Response
+	err = json.Unmarshal(raw, &response)
+	if err != nil {
+		return nil, fmt.Errorf("failed to Unmarshal response: %w", err)
+	}
+	return &response, nil
+}
+
+func (c *Client) post(ctx context.Context, req Request) (*http.Response, error) {
 	body, err := json.Marshal(req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal request: %w", err)
@@ -46,18 +67,5 @@ func (c *Client) Send(ctx context.Context, req Request) (*Response, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to send request: %w", err)
 	}
-	defer resp.Body.Close()
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read response: %w", err)
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, newAPIError(resp.StatusCode, resp.Header, raw)
-	}
-	var response Response
-	err = json.Unmarshal(raw, &response)
-	if err != nil {
-		return nil, fmt.Errorf("failed to Unmarshal response: %w", err)
-	}
-	return &response, nil
+	return resp, nil
 }

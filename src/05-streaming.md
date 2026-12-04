@@ -214,6 +214,34 @@ difference is that a network stream's lines arrive slowly, so `Scan`
 waits for each one. That's what we want: each event is handled the
 moment its blank line arrives.
 
+#### One stream, read line by line
+
+Here is the test stream from the "Your turn" below. The left side is the
+text the stream holds, one line per row. The right side is what
+`readEvents` does with that line. A **field** is the word before the
+first colon on a line, like `event` or `data`.
+
+```text
+ the stream, line by line            what readEvents does
+ ──────────────────────────────────  ──────────────────────────────────────────
+ event: ping                         field "event": name = "ping"
+ data: {"type": "ping"}              field "data": one data line, the space dropped
+ (blank line)                        the event has data: hand out ("ping", ...)
+                                     then start the next event empty
+ : a comment line, skipped           field is "": a comment, ignored
+ event: message_stop                 field "event": name = "message_stop"
+ data:{"type":"message_stop"}        field "data": no space here, and that's fine
+ (blank line)                        hand out ("message_stop", ...), start empty
+ event: half                         field "event": name = "half"
+ data: never finished                field "data": one data line, kept for now
+ (the stream ends here, no blank)    the event is dropped: never handed out
+```
+
+So only two events come out of this stream: `ping` and `message_stop`.
+The "half" event never gets its blank line, so it's dropped.
+
+#### The rules
+
 The exact rules for each line come from the SSE standard (the WHATWG
 HTML standard, section 9.2.6, "Interpreting an event stream"):
 
@@ -417,6 +445,34 @@ returns, before anyone reads it. The rule: whoever reads the body closes
 it. On a 200, the caller reads it, so the caller closes it. On any other
 status, `post` reads the error body itself to build the `*APIError`, so
 `post` closes it.
+
+#### Who reads the body, and who closes it
+
+A **response body** is the part of the HTTP reply after the headers: the
+text the server sends. It can be read only once, and it should always be
+closed when we're done. The picture shows the two ways `post` can end:
+
+```text
+ Send or Stream calls post(ctx, req)
+        │
+        ▼
+ post: build the request, send it, check the status
+        │
+        ├── 200 OK ──► post returns resp, body NOT read yet
+        │                Send:   defer resp.Body.Close(), then
+        │                        io.ReadAll(resp.Body)
+        │                Stream: defer resp.Body.Close(), then
+        │                        readReply(resp.Body, ...)
+        │              The caller reads it, so the caller closes it.
+        │
+        └── any other status ──► post: defer resp.Body.Close()
+                                 io.ReadAll(body) builds the *APIError
+                                 post returns nil, *APIError
+                                 post read it, so post closes it.
+```
+
+Both `Send` and `Stream` start with the same call to `post`, so the
+headers and the error handling live in one place.
 
 > **Your turn.**
 >
@@ -1274,6 +1330,41 @@ Why that order? If the API answers 529 before any words, `post` returns
 an `*APIError`, `Stream` returns it, the streamer returns it, and the
 retrier sees it and tries again, exactly as in Chapter 4. Nothing was
 printed, so nothing is printed twice.
+
+#### The path of one answer
+
+Several pieces pass one answer along, each handing it to the next. This
+picture shows who calls whom, from `run` down to the terminal and back:
+
+```text
+ run ──────────────► sender.Send              asks for one answer; the sender
+                       │                      is the retrier, which tries again
+                       │                      if the API is busy
+                       │
+                       ▼
+                    streamer.Send             calls client.Stream, passing a
+                       │                      function that prints text
+                       ▼
+                    client.Stream
+                       ├──► post              sends the request, returns the body
+                       │
+                       └──► readReply(body, onText)
+                              │
+                              ▼
+                            readEvents        reads one event at a time
+                              │
+                              ▼
+                            b.handle          for a text_delta "The ball":
+                              │               b.onText("The ball")
+                              ▼
+                            fmt.Fprint        "The ball" appears on the terminal
+                              │
+                              ▼
+ run ◄────────────── returns the reply        run ends the line and prints stats
+```
+
+Only the last two steps show words. The rest is plumbing that gets the
+words there, which is why each piece has one small job.
 
 > **Your turn.**
 >

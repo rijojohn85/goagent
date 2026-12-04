@@ -407,6 +407,34 @@ You need:
   its first parameter, the Go habit for anything that might wait on the
   network. We'll use it properly in Chapter 12, for Ctrl-C.
 
+#### What `Send` does, in order
+
+`Send` takes a `Request` and returns either a `*Response` or an error.
+Here are its steps, with the real values from this chapter:
+
+```text
+ Request (a Go value)
+   │ 1. json.Marshal: turn it into JSON bytes
+   │      {"model":"claude-haiku-5-5","max_tokens":100,"messages":[...]}
+   ▼
+ HTTP POST to https://api.anthropic.com/v1/messages
+   │ 2. set three headers:
+   │      x-api-key            the key
+   │      anthropic-version    "2026-10-21"
+   │      content-type        "application/json"
+   │ 3. httpClient.Do: send it, and wait for the answer
+   ▼
+ the answer: a status code (like 200) and a body
+   │ 4. read the whole body
+   │ 5. status is not 200?  ──► return newAPIError(...)   (stop here)
+   │ 6. status is 200: json.Unmarshal the body into a Response
+   ▼
+ *Response, with a nil error
+```
+
+If any step fails, `Send` stops there and returns an error. The error
+says which step failed, for example `sending request: ...`.
+
 > **Your turn.** In `claude/client.go`:
 >
 > 1. Constants `DefaultBaseURL = "https://api.anthropic.com"` (exported,
@@ -543,6 +571,30 @@ This is why `NewClient` takes the URL and the `*http.Client`: the test
 passes `server.URL` and `server.Client()`, and `Send` talks to the fake
 without knowing. The real HTTP code runs, with real JSON and real headers.
 Only the other end is fake.
+
+#### Who does what in one test
+
+A test has three parties: the test itself, the `Send` method, and the
+fake server's handler. Here is one call to `Send`, step by step:
+
+```text
+ test                     client.Send                 fake server (handler)
+ ────────────────         ───────────────────         ──────────────────────────
+ 1. calls Send ──────────► 2. POST to
+                             server.URL/v1/messages ─► 3. handler checks the
+                                                         method, path, headers
+                                                         and body (assert only)
+                                                       4. handler writes a reply
+                          5. reads and decodes  ◄──────  (JSON, status 200)
+                             the reply
+ 6. gets a *Response ◄──── returns it
+ 7. checks Text(),
+    StopReason and Usage
+```
+
+`server.URL` is a real address on your machine, like
+`http://127.0.0.1:41235`. The request really goes over HTTP, and only
+the server at the other end is made up by the test.
 
 ### Test files and testify
 
@@ -788,6 +840,27 @@ type messageSender interface {
 `*claude.Client` already has that method, so it satisfies
 `messageSender` without changing a line. A test can write a tiny type with
 the same method that returns a ready-made reply.
+
+#### Two senders, one `run`
+
+The real program and the tests pass different values to `run`. Both
+values have a `Send` method, so both fit the `messageSender` slot:
+
+```text
+ real program                                test
+ ────────────                                ────
+ client: a *claude.Client                    fake: a &fakeSender{...}
+   (its Send goes over HTTP)                   (its Send returns a ready reply)
+        │                                           │
+        └──────────────┐     ┌──────────────────────┘
+                       ▼     ▼
+          run(ctx, sender messageSender, prompt, stdout, stderr)
+                       │
+                       │ run calls sender.Send(...) and does not care which one
+                       ▼
+          the real one sends a request to Claude;
+          the fake one just hands back the reply the test set up
+```
 
 This is **dependency inversion**, the "D" in SOLID. It means the code
 that *uses* a dependency, `run`, says what it needs as an interface, and

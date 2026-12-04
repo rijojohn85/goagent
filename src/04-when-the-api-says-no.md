@@ -534,6 +534,22 @@ So we write a new type that has a `Send` method too, and holds another
 `messageSender` inside. Its `Send` calls the inner one, and if that fails
 with a retryable error, calls it again.
 
+The chain looks like this, with `run` at the top and the network at the
+bottom. Each box only knows about the box right below it:
+
+```text
+ run(...)                    needs only "something with a Send method"
+   │
+   ▼
+ retrier.Send                sends; if the error is retryable, waits and
+   │                         sends the same request again
+   ▼
+ claude.Client.Send          one HTTP request to the API
+   │
+   ▼
+ the API                     answers 200, or an error such as 529
+```
+
 From outside, it looks exactly like any other `messageSender`. `run`
 gets one, and never knows retrying happens. A wrapper that looks like the
 thing it wraps and adds one job on top is a common pattern. It's how
@@ -566,6 +582,30 @@ gives a wait between half and all of `backoff`:
 pause := backoff/2 + rand.N(backoff/2)
 ```
 
+#### The waits, try by try
+
+Here is the whole retry plan from `retry.go` as one table. Each row is
+one try. The wait column is what the retrier does after that try fails
+with a 529 (and the API sent no `retry-after`):
+
+```text
+ try    what happens                     wait before the next try
+ ─────  ───────────────────────────────  ──────────────────────────────
+ 1      sent: 529, busy                  between 0.5 and 1 second
+ 2      sent: 529, busy again            between 1 and 2 seconds
+ 3      sent: 529, busy again            between 2 and 4 seconds
+ 4      sent: 529, busy again            between 4 and 8 seconds
+ 5      sent: 529, busy again            none: gives up
+```
+
+Each wait is a random pick between half and all of the doubling number.
+For example, when the doubling number is 4 seconds, the wait is 2
+seconds plus a random 0 to 2 seconds. The code is
+`pause := backoff/2 + rand.N(backoff/2)`.
+
+If the API sends `retry-after: 3`, that number is the wait, and no
+random pick is made.
+
 ### Faking the clock
 
 A test that really waited 1, 2, 4 and 8 seconds would take 15 seconds.
@@ -589,6 +629,19 @@ stores one that writes the wait down in a list and returns at once.
 A method can go in that field too. With `clock := &waitRecorder{}`,
 `clock.wait` (no brackets) is the method `wait`, already tied to
 `clock`. Store it, and every call adds to `clock`'s list.
+
+The same line of code runs in both places. Only the function in the
+field is different:
+
+```text
+ r.wait(ctx, 3*time.Second)       the line in retrier.Send
+   │
+   ├── real program: the field holds sleep
+   │      sleep waits 3 seconds for real
+   │
+   └── test: the field holds clock.wait
+          clock.wait adds 3s to clock.waits, and returns at once
+```
 
 > **Your turn.** Create `retry.go` in package `main`.
 >

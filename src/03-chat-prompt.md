@@ -204,6 +204,19 @@ by two messages per question:
    `reply.Content`, the blocks exactly as they came. This is why
    Chapter 2 made our messages use blocks too.
 
+Here is the history after each event, for the test at the end of this
+step. The first question fails, and the second one works:
+
+```text
+ event                          history (what the next request sends)
+ ─────────────────────────────  ──────────────────────────────────────────────
+ start                          (empty)
+ question "Hi"                  user "Hi"                      ◄ step 1
+ Send fails: "network down"     (empty)                        ◄ "Hi" taken back out
+ question "Hi again"            user "Hi again"                ◄ step 1
+ Send works: "Hello!"           user "Hi again", assistant "Hello!"   ◄ step 3
+```
+
 If `Send` fails, the question has no answer. Leaving it in would give the
 next request two user turns in a row. The API would quietly merge them
 into one turn, so Claude would see both questions as one. So take it back
@@ -793,6 +806,17 @@ But now the reply goes *back*, and `ContentBlock` only has `Type` and
 `Text`. So the block came in as `{"type":"thinking", "thinking":"",
 "signature":"..."}` and went back out as `{"type":"thinking"}`.
 
+Here it is side by side:
+
+```text
+ what the API sent                          what we sent back (before the fix)
+ ─────────────────────────────────────      ──────────────────────────────────
+ {"type":"thinking",                        {"type":"thinking"}
+  "thinking":"",                                  ▲ "thinking" and "signature"
+  "signature":"EosnCkYICxIMMb3L..."}              are gone: our struct had
+                                                  no field for them
+```
+
 Think of a signed letter from your bank. You copy the parts you care about
 onto a new sheet and hand that back. The bank looks for its signature,
 doesn't find it, and refuses. That's this 400.
@@ -924,6 +948,8 @@ and ours went back with just `type`.
 
 ### Making a type decide its own JSON
 
+#### Two hooks `encoding/json` looks for
+
 `encoding/json` checks every value it handles for two interfaces:
 
 - **`json.Unmarshaler`**: a method `UnmarshalJSON(data []byte) error`.
@@ -934,6 +960,39 @@ and ours went back with just `type`.
 
 It's the same idea as `messageSender`: `encoding/json` says what it needs
 as an interface, and any type with the right method fits.
+
+#### The two directions, in pictures
+
+Going in (JSON from the API to a `ContentBlock`), with the text block
+`{"type":"text","text":"Paris."}` as the example:
+
+```text
+ {"type":"text","text":"Paris."}
+        │
+        ▼  json.Unmarshal finds our UnmarshalJSON, and calls it
+ ┌──────────────────────────────────────────────────────┐
+ │ 1. decode Type and Text the normal way               │
+ │ 2. raw = a copy of the same bytes                    │
+ └──────────────────────────────────────────────────────┘
+        │
+        ▼
+ ContentBlock{Type: "text", Text: "Paris.", raw: {"type":"text","text":"Paris."}}
+```
+
+Going out (a `ContentBlock` in a message, to JSON for the request):
+
+```text
+ ContentBlock in a Message
+        │  json.Marshal finds our MarshalJSON, and calls it
+        ▼
+   is raw set? ──── yes ──► send raw, byte for byte
+        │
+        no (a block we built with TextBlock)
+        ▼
+   encode Type and Text the normal way
+```
+
+#### The three additions to `ContentBlock`
 
 So `ContentBlock` gets:
 
@@ -952,6 +1011,8 @@ So `ContentBlock` gets:
 - **`MarshalJSON`** returns `raw` if it's set, and otherwise encodes the
   block the normal way.
 
+#### What each block becomes on the way out
+
 Here is what each block of the second request becomes on the way out:
 
 | Block | `raw` | Sent as |
@@ -962,6 +1023,8 @@ Here is what each block of the second request becomes on the way out:
 
 A block kind we've never heard of goes back untouched too, with no new
 fields to add.
+
+#### The plain trick: avoiding a loop
 
 "The normal way" has one trick to it. Inside `UnmarshalJSON`, calling
 `json.Unmarshal(data, b)` would see that `b` has an `UnmarshalJSON`

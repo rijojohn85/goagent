@@ -283,6 +283,23 @@ Here's what you need:
   you pipe goagent into another program. `os.Exit(1)` stops the program
   with exit code 1. The shell reads any code other than 0 as "this failed".
 
+### What the struct turns into
+
+Each field of the Go struct becomes one JSON key. The tag gives the
+key's name. Here is one request, field by field:
+
+```text
+ messageRequest (Go)                 json.Marshal writes this JSON
+ ──────────────────────────────      ──────────────────────────────────────────────
+ Model      "claude-haiku-5-5" ──►   "model":"claude-haiku-5-5"
+ MaxTokens  1024               ──►   "max_tokens":1024
+ Messages   one message        ──►   "messages":[{"role":"user",
+                                                   "content":"What is the capital of France?"}]
+```
+
+The `messages` line is itself a struct: each `message` becomes one JSON
+object with a `role` and a `content`.
+
 > **Your turn.** Write `main.go` in package `main`:
 >
 > 1. Two constants: `model` = `"claude-haiku-5-5"` and `maxTokens` = `1024`.
@@ -454,6 +471,33 @@ server at all" (no network, a timeout). If the server answers "your key is
 wrong", that still counts as a successful HTTP exchange. You must check
 `resp.StatusCode` yourself.
 
+### What happens when we send
+
+The send step has six small jobs, in this order:
+
+```text
+ your code                                    what it does
+ ───────────────────────────────────────────  ──────────────────────────────────────────
+ 1. os.Getenv("ANTHROPIC_API_KEY")         ──►  the key, or "" if it isn't set
+ 2. http.NewRequestWithContext(POST, ...)  ──►  a request, not sent yet
+ 3. req.Header.Set(...) three times        ──►  x-api-key, anthropic-version, content-type
+ 4. client.Do(req)                         ──►  sends it, gets back resp
+ 5. io.ReadAll(resp.Body)                  ──►  the reply bytes, in raw
+ 6. resp.StatusCode != 200 ?               ──►  yes: fail. no: print the reply
+```
+
+Lines 4 and 6 of that list are the two places where things can go wrong,
+and each one catches a different kind of failure:
+
+| What happens | `client.Do` returns an error? | `resp.StatusCode` | goagent does |
+|---|---|---|---|
+| No network, or the time limit is hit | yes | no reply at all | `sending request: ...` and exits 1 |
+| Wrong key | no | `401` | `API returned 401 ...` and exits 1 |
+| Everything works | no | `200` | prints the reply |
+
+The first row is the one `client.Do` catches. The `401` row only gets
+caught by our own status check.
+
 > **Your turn.** Edit `main.go`:
 >
 > 1. Add three constants: `apiURL` = `"https://api.anthropic.com/v1/messages"`,
@@ -605,6 +649,31 @@ Reading JSON into Go is the same idea in reverse:
   	Width int `json:"w"`
   } `json:"size"`
   ```
+
+### Which JSON field goes where
+
+Here is the reply from `curl` again, with only the fields we use. The
+arrows show which Go field each one fills. Fields we don't name in the
+struct are skipped.
+
+```text
+ reply JSON                                  Go field it fills
+ ──────────────────────────────────────────  ──────────────────────────────────────
+ "content": [                  ──►   Content []contentBlock
+   {"type": "text",            ──►   Type "text"
+    "text": "The capital ..."  ──►   Text "The capital of France is **Paris**."
+ ],
+ "stop_reason": "end_turn"     ──►   StopReason "end_turn"
+ "usage": {
+   "input_tokens": 16          ──►   Usage.InputTokens 16
+   "output_tokens": 14         ──►   Usage.OutputTokens 14
+ }
+ "id", "model", "stop_sequence", ...   ──►   no field: skipped
+```
+
+The `Usage` field's type is a struct written right inside
+`messageResponse`, with no type name of its own. You reach its numbers
+through the field: `reply.Usage.InputTokens`.
 
 > **Your turn.** In `main.go`:
 >

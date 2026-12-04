@@ -1,0 +1,5 @@
+# goagent/claude [goagent/claude.test]
+claude/stream_test.go:139:16: undefined: readReply
+claude/stream_test.go:163:12: undefined: readReply
+FAIL	goagent/claude [build failed]
+FAIL

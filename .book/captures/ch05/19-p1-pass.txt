@@ -1,0 +1,6 @@
+=== RUN   TestAddTo
+--- PASS: TestAddTo (0.00s)
+=== RUN   TestAddToAFieldThatIsNotThereYet
+--- PASS: TestAddToAFieldThatIsNotThereYet (0.00s)
+PASS
+ok  	goagent/claude	0.003s

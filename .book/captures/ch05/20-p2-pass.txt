@@ -1,0 +1,4 @@
+=== RUN   TestFinishBlockKeepsEveryField
+--- PASS: TestFinishBlockKeepsEveryField (0.00s)
+PASS
+ok  	goagent/claude	0.003s

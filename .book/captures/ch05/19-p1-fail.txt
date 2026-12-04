@@ -1,0 +1,6 @@
+# goagent/claude [goagent/claude.test]
+claude/stream_test.go:12:2: undefined: addTo
+claude/stream_test.go:13:2: undefined: addTo
+claude/stream_test.go:21:2: undefined: addTo
+FAIL	goagent/claude [build failed]
+FAIL

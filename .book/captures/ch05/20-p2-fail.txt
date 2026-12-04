@@ -1,0 +1,4 @@
+# goagent/claude [goagent/claude.test]
+claude/stream_test.go:31:19: undefined: finishBlock
+FAIL	goagent/claude [build failed]
+FAIL

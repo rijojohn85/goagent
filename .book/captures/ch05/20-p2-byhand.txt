@@ -1,0 +1,20 @@
+--- FAIL: TestFinishBlockKeepsEveryField (0.00s)
+    stream_test.go:37: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s2w/claude/stream_test.go:37
+        	Error:      	Not equal: 
+        	            	expected: map[string]interface {}{"signature":"CAQS3wUK", "thinking":"", "type":"thinking"}
+        	            	actual  : map[string]interface {}{"type":"thinking"}
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,4 +1,2 @@
+        	            	-(map[string]interface {}) (len=3) {
+        	            	- (string) (len=9) "signature": (string) (len=8) "CAQS3wUK",
+        	            	- (string) (len=8) "thinking": (string) "",
+        	            	+(map[string]interface {}) (len=1) {
+        	            	  (string) (len=4) "type": (string) (len=8) "thinking"
+        	Test:       	TestFinishBlockKeepsEveryField
+FAIL
+FAIL	goagent/claude	0.003s
+FAIL

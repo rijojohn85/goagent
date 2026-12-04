@@ -1,0 +1,74 @@
+--- FAIL: TestBuilderFillsInTheMessage (0.00s)
+    stream_test.go:77: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:77
+        	Error:      	Should be true
+        	Test:       	TestBuilderFillsInTheMessage
+    stream_test.go:78: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:78
+        	Error:      	Not equal: 
+        	            	expected: "msg_1"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-msg_1
+        	            	+
+        	Test:       	TestBuilderFillsInTheMessage
+    stream_test.go:79: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:79
+        	Error:      	Not equal: 
+        	            	expected: "claude-haiku-5-5"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-claude-haiku-5-5
+        	            	+
+        	Test:       	TestBuilderFillsInTheMessage
+    stream_test.go:80: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:80
+        	Error:      	Not equal: 
+        	            	expected: "end_turn"
+        	            	actual  : ""
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-end_turn
+        	            	+
+        	Test:       	TestBuilderFillsInTheMessage
+    stream_test.go:81: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:81
+        	Error:      	Not equal: 
+        	            	expected: claude.Usage{InputTokens:91, OutputTokens:129}
+        	            	actual  : claude.Usage{InputTokens:0, OutputTokens:0}
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1,4 +1,4 @@
+        	            	 (claude.Usage) {
+        	            	- InputTokens: (int) 91,
+        	            	- OutputTokens: (int) 129
+        	            	+ InputTokens: (int) 0,
+        	            	+ OutputTokens: (int) 0
+        	            	 }
+        	Test:       	TestBuilderFillsInTheMessage
+--- FAIL: TestBuilderReturnsAnErrorEvent (0.00s)
+    stream_test.go:89: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:89
+        	Error:      	An error is expected but got nil.
+        	Test:       	TestBuilderReturnsAnErrorEvent
+    stream_test.go:91: 
+        	Error Trace:	/home/rijojohn/goagent-book/.book/scratch/ch05-parts/s4a/claude/stream_test.go:91
+        	Error:      	An error is expected but got nil.
+        	            	expected: *claude.APIError
+        	Test:       	TestBuilderReturnsAnErrorEvent
+FAIL
+FAIL	goagent/claude	0.003s
+FAIL

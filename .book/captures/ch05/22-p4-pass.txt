@@ -1,0 +1,10 @@
+=== RUN   TestBuilderBuildsABlock
+--- PASS: TestBuilderBuildsABlock (0.00s)
+=== RUN   TestBuilderRejectsAPieceForNoBlock
+--- PASS: TestBuilderRejectsAPieceForNoBlock (0.00s)
+=== RUN   TestBuilderFillsInTheMessage
+--- PASS: TestBuilderFillsInTheMessage (0.00s)
+=== RUN   TestBuilderReturnsAnErrorEvent
+--- PASS: TestBuilderReturnsAnErrorEvent (0.00s)
+PASS
+ok  	goagent/claude	0.003s

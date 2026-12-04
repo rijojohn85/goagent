@@ -1,0 +1,4 @@
+=== RUN   TestStreamAsksForAStream
+--- PASS: TestStreamAsksForAStream (0.00s)
+PASS
+ok  	goagent/claude	0.004s

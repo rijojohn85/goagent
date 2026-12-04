@@ -1,0 +1,6 @@
+=== RUN   TestReadReplyBuildsTheReply
+--- PASS: TestReadReplyBuildsTheReply (0.00s)
+=== RUN   TestReadReplyThatEndsEarly
+--- PASS: TestReadReplyThatEndsEarly (0.00s)
+PASS
+ok  	goagent/claude	0.002s

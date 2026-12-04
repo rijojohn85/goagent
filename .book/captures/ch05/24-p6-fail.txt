@@ -1,0 +1,4 @@
+# goagent/claude [goagent/claude.test]
+claude/stream_test.go:185:23: client.Stream undefined (type *Client has no field or method Stream)
+FAIL	goagent/claude [build failed]
+FAIL
